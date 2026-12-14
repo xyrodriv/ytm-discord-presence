@@ -10,6 +10,7 @@ echo.
 
 set "NODE=node"
 set "NPM=npm"
+set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 
 rem Find Node.js. A fresh install may not be on PATH in this window yet.
 where node >nul 2>&1
@@ -32,21 +33,34 @@ echo.
 
 :install_node
 where winget >nul 2>&1
-if errorlevel 1 goto no_winget
+if errorlevel 1 goto get_node
 echo Setup will install Node.js LTS now.
 echo A Windows permission window can appear. Click Yes.
 echo.
 winget install --id OpenJS.NodeJS.LTS -e --source winget --silent --accept-package-agreements --accept-source-agreements
 set "NODE=%ProgramFiles%\nodejs\node.exe"
 set "NPM=%ProgramFiles%\nodejs\npm.cmd"
-if not exist "%NODE%" goto no_winget
+if not exist "%NODE%" goto get_node
 echo.
 echo Node.js is installed.
 goto node_ok
 
-:no_winget
+:get_node
+echo Node.js is not on this PC.
+echo Setup will download it from nodejs.org and install it.
+echo A Windows permission window can appear. Click Yes.
 echo.
-echo Setup cannot install Node.js on this PC.
+"%PS%" -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference = 'SilentlyContinue'; $ErrorActionPreference = 'Stop'; $all = Invoke-RestMethod 'https://nodejs.org/dist/index.json' -UseBasicParsing; $rel = $all | Where-Object { $_.lts } | Select-Object -First 1; $file = 'node-' + $rel.version + '-x64.msi'; $out = Join-Path $env:TEMP $file; Invoke-WebRequest ('https://nodejs.org/dist/' + $rel.version + '/' + $file) -OutFile $out -UseBasicParsing; $q = [char]34; Start-Process msiexec -ArgumentList ('/i ' + $q + $out + $q + ' /qn /norestart') -Verb RunAs -Wait; Remove-Item $out -Force"
+set "NODE=%ProgramFiles%\nodejs\node.exe"
+set "NPM=%ProgramFiles%\nodejs\npm.cmd"
+if not exist "%NODE%" goto node_manual
+echo.
+echo Node.js is installed.
+goto node_ok
+
+:node_manual
+echo.
+echo Setup could not install Node.js on this PC.
 echo Open https://nodejs.org in a browser, install the LTS version,
 echo then run setup.bat again.
 pause
@@ -71,7 +85,6 @@ if not exist "config.json" goto no_config
 if not exist "extension\manifest.json" goto no_extension
 
 rem A second copy cannot use port 47833. Ask only when the port is free.
-set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "BUSY="
 "%PS%" -NoProfile -Command "try { if (Get-NetTCPConnection -LocalPort 47833 -State Listen -ErrorAction Stop) { exit 1 } } catch { exit 0 }"
 if errorlevel 1 set "BUSY=1"
@@ -92,9 +105,12 @@ goto finish
 
 :start_app
 echo.
+if not exist "start.vbs" goto no_start
+if not exist "tray.ps1" goto no_start
 echo Starting the app in the tray. There is no window.
 start "" wscript.exe "%~dp0start.vbs"
 echo Look for the icon near the clock.
+echo If no icon shows up, run start.cmd to see the error.
 goto finish
 
 :npm_failed
@@ -111,6 +127,11 @@ exit /b 1
 
 :no_extension
 echo The extension folder is missing. Download the repo again, then run setup.bat.
+pause
+exit /b 1
+
+:no_start
+echo The start files are missing. Download the repo again, then run setup.bat.
 pause
 exit /b 1
 
