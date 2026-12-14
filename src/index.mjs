@@ -9,6 +9,9 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CONFIG_PATH = path.join(ROOT, "config.json");
 const PORT = 47833;
 const STALE_MS = 15_000;
+// A paused card does not change. Chrome slows page timers in hidden tabs, so
+// keep a paused card longer, or it would flash off and on.
+const STALE_PAUSED_MS = 90_000;
 const MIN_UPDATE_MS = 5_000;
 const COVER_MAX = 256;
 const REFRESH_MS = 30_000;
@@ -340,7 +343,8 @@ wss.on("connection", (socket, request) => {
 
 setInterval(() => {
   if (!latest || latest.clear) return;
-  if (Date.now() - latest.at > STALE_MS) {
+  const limit = latest.playing ? STALE_MS : STALE_PAUSED_MS;
+  if (Date.now() - latest.at > limit) {
     latest = { clear: true, at: Date.now() };
     requestPublish();
   }

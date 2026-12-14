@@ -16,4 +16,15 @@
       );
     } catch (_) {}
   }, false);
+
+  // Closing the tab, leaving the site, or closing the browser must remove
+  // the card. Otherwise it can stay on the last "Paused" frame.
+  window.addEventListener("pagehide", () => {
+    try {
+      chrome.runtime.sendMessage(
+        { type: "ytm-presence", payload: { clear: true } },
+        () => void chrome.runtime.lastError
+      );
+    } catch (_) {}
+  }, false);
 })();

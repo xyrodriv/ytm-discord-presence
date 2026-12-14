@@ -9,6 +9,7 @@ const TTL_MS = 8_000;
 
 let socket = null;
 let latest = null;
+let latestAt = 0;
 let nextTry = 0;
 let seq = 0;
 const tabs = new Map();
@@ -50,7 +51,9 @@ function connect() {
   }
   socket = next;
   next.addEventListener("open", () => {
-    if (latest) next.send(JSON.stringify(latest));
+    // Never resend an old frame. A worker that wakes after a pause must not
+    // put a stale "Paused" card back after the app cleared it.
+    if (latest && Date.now() - latestAt < 10_000) next.send(JSON.stringify(latest));
   });
   next.addEventListener("close", () => {
     if (socket === next) socket = null;
@@ -80,6 +83,7 @@ function choose() {
 
 function push(payload) {
   latest = payload;
+  latestAt = Date.now();
   if (!socket) connect();
   if (socket && socket.readyState === WebSocket.OPEN) {
     try {
