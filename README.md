@@ -9,6 +9,11 @@ Two parts, both on your PC:
 
 The extension is separate from Aurora Lyrics. You do not need Aurora Lyrics.
 
+## Get the files
+
+This repo is private. To give it to someone, add them as a collaborator
+(**Settings** then **Collaborators**) or use **Code** then **Download ZIP**.
+
 ## What you need
 
 - Windows 10 or 11
@@ -36,7 +41,8 @@ The extension is separate from Aurora Lyrics. You do not need Aurora Lyrics.
      }
      ```
    No bot token or Discord login is needed.
-4. Start Discord. Then double-click `start.vbs`.
+4. Close any copy of the app that is already running (an old window or tray icon).
+   Start Discord. Then double-click `start.vbs`.
    The app runs in the tray with no window.
 
 The status shows:
