@@ -23,6 +23,11 @@ This repo is private. To give it to someone, add them as a collaborator
 
 ## Setup
 
+The fast way: double-click `setup.bat`. It installs Node.js if needed,
+installs the app files, and asks if you want to start the app in the tray.
+
+Or do these steps by hand:
+
 1. In this folder, run once:
    ```
    npm install
@@ -97,3 +102,7 @@ to check that the extension is sending.
 - The app opens `presence.log` fresh on every run. It shows each song and any Discord error.
 - Close the app or quit the tray to stop. The status clears.
 - Do not rename `config.json`, `app.ico`, or the `src` folder.
+
+## License
+
+MIT. You can use, change and share this code. See `LICENSE`.
