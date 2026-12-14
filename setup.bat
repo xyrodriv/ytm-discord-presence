@@ -71,10 +71,10 @@ if not exist "config.json" goto no_config
 if not exist "extension\manifest.json" goto no_extension
 
 rem A second copy cannot use port 47833. Ask only when the port is free.
-rem No output (PowerShell missing or port free) means free.
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "BUSY="
-for /f %%R in ('"%PS%" -NoProfile -Command "try { if (Get-NetTCPConnection -LocalPort 47833 -State Listen -ErrorAction Stop) { Write-Output 1 } } catch { }" 2^>nul') do set "BUSY=%%R"
+"%PS%" -NoProfile -Command "try { if (Get-NetTCPConnection -LocalPort 47833 -State Listen -ErrorAction Stop) { exit 1 } } catch { exit 0 }"
+if errorlevel 1 set "BUSY=1"
 
 if "%BUSY%"=="1" (
   echo A copy of the app is already running on port 47833.
