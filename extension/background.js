@@ -5,6 +5,7 @@
  */
 const PRESENCE_URL = "ws://127.0.0.1:47833";
 const RETRY_MS = 10_000;
+const RESEND_MS = 10_000;
 const TTL_MS = 8_000;
 
 let socket = null;
@@ -53,7 +54,7 @@ function connect() {
   next.addEventListener("open", () => {
     // Never resend an old frame. A worker that wakes after a pause must not
     // put a stale "Paused" card back after the app cleared it.
-    if (latest && Date.now() - latestAt < 10_000) next.send(JSON.stringify(latest));
+    if (latest && Date.now() - latestAt < RESEND_MS) next.send(JSON.stringify(latest));
   });
   next.addEventListener("close", () => {
     if (socket === next) socket = null;

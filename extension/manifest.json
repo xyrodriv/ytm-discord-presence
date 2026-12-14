@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube Music for Discord",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Sends the song you play on YouTube Music to the YouTube Music for Discord app on your PC.",
   "minimum_chrome_version": "116",
   "host_permissions": [

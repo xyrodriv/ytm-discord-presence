@@ -9,9 +9,10 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CONFIG_PATH = path.join(ROOT, "config.json");
 const PORT = 47833;
 const STALE_MS = 15_000;
-// A paused card does not change. Chrome slows page timers in hidden tabs, so
-// keep a paused card longer, or it would flash off and on.
-const STALE_PAUSED_MS = 90_000;
+// A paused card does not change. Chrome slows page timers in hidden tabs to
+// about one a minute, so keep a paused card just past that: long enough to
+// stop flicker, short enough to clear after a crash.
+const STALE_PAUSED_MS = 70_000;
 const MIN_UPDATE_MS = 5_000;
 const COVER_MAX = 256;
 const REFRESH_MS = 30_000;

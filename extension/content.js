@@ -5,26 +5,23 @@
   "use strict";
   const TAG = "ytm-presence-page";
 
+  function send(payload) {
+    try {
+      chrome.runtime.sendMessage(
+        { type: "ytm-presence", payload },
+        () => void chrome.runtime.lastError
+      );
+    } catch (_) {}
+  }
+
   window.addEventListener("message", (event) => {
     if (event.source !== window) return;
     const message = event.data;
     if (!message || message.source !== TAG || !message.payload) return;
-    try {
-      chrome.runtime.sendMessage(
-        { type: "ytm-presence", payload: message.payload },
-        () => void chrome.runtime.lastError
-      );
-    } catch (_) {}
+    send(message.payload);
   }, false);
 
   // Closing the tab, leaving the site, or closing the browser must remove
   // the card. Otherwise it can stay on the last "Paused" frame.
-  window.addEventListener("pagehide", () => {
-    try {
-      chrome.runtime.sendMessage(
-        { type: "ytm-presence", payload: { clear: true } },
-        () => void chrome.runtime.lastError
-      );
-    } catch (_) {}
-  }, false);
+  window.addEventListener("pagehide", () => send({ clear: true }), false);
 })();
