@@ -11,8 +11,11 @@ The extension is separate from Aurora Lyrics. You do not need Aurora Lyrics.
 
 ## Get the files
 
-This repo is private. To give it to someone, add them as a collaborator
-(**Settings** then **Collaborators**) or use **Code** then **Download ZIP**.
+Use **Code** then **Download ZIP**, or clone the repo:
+
+```
+git clone https://github.com/xyrodriv/ytm-discord-presence.git
+```
 
 ## What you need
 
