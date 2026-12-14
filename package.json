@@ -1,0 +1,19 @@
+{
+  "name": "ytm-discord-presence",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Show the current YouTube Music song in Discord.",
+  "scripts": {
+    "start": "node src/index.mjs",
+    "listen": "node src/index.mjs --listen",
+    "tray": "powershell -NoProfile -ExecutionPolicy Bypass -File tray.ps1"
+  },
+  "dependencies": {
+    "@xhayper/discord-rpc": "^1.5.1",
+    "ws": "^8.23.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
